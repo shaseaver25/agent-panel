@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { buildPrompt, type PanelistConfig } from "@/lib/panel-prompts";
 
 const OLLAMA_URL = "http://localhost:11434/api/generate";
-const MODEL = "llama3.2:3b";
+const MODEL = "qwen2.5:14b";
 
 export async function POST(req: NextRequest) {
   const { question, panelists } = (await req.json()) as {
