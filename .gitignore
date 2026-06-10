@@ -1,0 +1,22 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Environment
+.env
+
+# OS
+.DS_Store
+.~lock.*
+
+# IDE
+.claude/
+
+# Data files (don't commit client docs)
+*.xlsx
+*.docx
+
+# Node (canvas-app)
+canvas-app/node_modules/
+canvas-app/.next/
