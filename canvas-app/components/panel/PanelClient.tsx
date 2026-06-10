@@ -119,8 +119,10 @@ export function PanelClient() {
       setError(err instanceof Error ? err.message : "Connection error");
     }
 
-    // Wait for any remaining speech to finish before marking done
-    await waitForSpeechDone();
+    // Mark done as soon as the text is fully streamed — the UI becomes
+    // interactive immediately. Speech continues playing in the background;
+    // we do NOT gate the "Ask Another Question" button on it, because
+    // Chrome's speechSynthesis can hang with speaking===true forever.
     setPhase("done");
   }
 
@@ -172,23 +174,6 @@ export function PanelClient() {
         setError(event.message);
         break;
     }
-  }
-
-  function waitForSpeechDone(): Promise<void> {
-    return new Promise((resolve) => {
-      const check = () => {
-        if (
-          speechQueueRef.current.length === 0 &&
-          !isSpeakingRef.current &&
-          !speechSynthesis.speaking
-        ) {
-          resolve();
-        } else {
-          setTimeout(check, 200);
-        }
-      };
-      check();
-    });
   }
 
   function askAnother() {

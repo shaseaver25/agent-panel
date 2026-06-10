@@ -47,8 +47,29 @@ export function speakSentence(
     if (voice) utterance.voice = voice;
     utterance.rate = rate;
     utterance.pitch = 1;
-    utterance.onend = () => resolve();
-    utterance.onerror = () => resolve();
+
+    // Chrome bug: long utterances pause after ~15s and never resume.
+    // Periodically pause+resume to keep the synth engine alive, and add a
+    // safety timeout so a stuck utterance can never block the queue forever.
+    const estimatedMs = Math.max(4000, (text.length / 12) * 1000);
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearInterval(keepAlive);
+      clearTimeout(safety);
+      resolve();
+    };
+    const keepAlive = setInterval(() => {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.pause();
+        speechSynthesis.resume();
+      }
+    }, 10000);
+    const safety = setTimeout(finish, estimatedMs + 8000);
+
+    utterance.onend = finish;
+    utterance.onerror = finish;
     speechSynthesis.speak(utterance);
   });
 }
